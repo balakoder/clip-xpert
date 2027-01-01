@@ -1,0 +1,10 @@
+node_modules
+npm-debug.log
+uploads
+output
+trash
+.git
+.gitignore
+*.log
+Dockerfile
+.dockerignore

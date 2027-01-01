@@ -29,13 +29,8 @@
 
       <div class="row">
         <label class="field">
-          <span>Part size (minutes) — leave blank for one full video</span>
-          <input type="number" id="partSizeMinutes" name="partSizeMinutes" placeholder="e.g. 10" min="0.1" step="0.1" />
-        </label>
-
-        <label class="field">
           <span>Font size</span>
-          <input type="number" id="fontSize" name="fontSize" value="48" min="8" step="1" />
+          <input type="number" id="fontSize" name="fontSize" value="11" min="8" step="1" />
         </label>
 
         <label class="field">
@@ -52,11 +47,299 @@
         </label>
       </div>
 
-      <div class="checks">
-        <label class="check">
-          <input type="checkbox" id="enhance" name="enhance" />
+      <!-- Split into parts -->
+      <div class="feature" data-feature="split">
+        <label class="feature-head">
+          <input type="checkbox" id="enableSplit" class="feature-toggle" />
+          <span>Split into parts <em>(by size in minutes)</em></span>
+        </label>
+        <div class="feature-body">
+          <label class="field">
+            <span>Part size (minutes)</span>
+            <input type="number" id="partSizeMinutes" name="partSizeMinutes" placeholder="e.g. 10" min="0.1" step="0.1" disabled />
+          </label>
+        </div>
+      </div>
+
+      <!-- Crop by time frame -->
+      <div class="feature" data-feature="crop">
+        <label class="feature-head">
+          <input type="checkbox" id="enableCrop" class="feature-toggle" />
+          <span>Cut out time frames <em>(remove these ranges, keep the rest as one video)</em></span>
+        </label>
+        <div class="feature-body">
+          <div class="tf-head">
+            <span class="muted-note">Add one or more ranges to remove.</span>
+            <button type="button" id="addTf" class="ghost-btn" disabled>+ Add time frame</button>
+          </div>
+          <div id="tfList" class="tf-list"></div>
+          <p class="tf-hint">Use seconds (e.g. <code>90</code>) or <code>HH:MM:SS</code> / <code>MM:SS</code> (e.g. <code>00:01:30</code>). These ranges are deleted; everything else is joined into one continuous video. Overrides part size.</p>
+        </div>
+      </div>
+
+      <!-- Create short video of frames (keep only these ranges, one file each) -->
+      <div class="feature" data-feature="keep">
+        <label class="feature-head">
+          <input type="checkbox" id="enableKeep" class="feature-toggle" />
+          <span>Create short video of frames <em>(make a separate clip from each range)</em></span>
+        </label>
+        <div class="feature-body">
+          <div class="tf-head">
+            <span class="muted-note">Add one or more ranges to keep.</span>
+            <button type="button" id="addKeep" class="ghost-btn" disabled>+ Add frame range</button>
+          </div>
+          <div id="keepList" class="tf-list"></div>
+          <p class="tf-hint">Use seconds (e.g. <code>90</code>) or <code>HH:MM:SS</code> / <code>MM:SS</code>. Each range is exported as its own video file; the rest is discarded.</p>
+        </div>
+      </div>
+
+      <!-- Mute audio sections -->
+      <div class="feature" data-feature="mute">
+        <label class="feature-head">
+          <input type="checkbox" id="enableMute" class="feature-toggle" />
+          <span>Mute audio <em>(silence audio in these ranges)</em></span>
+        </label>
+        <div class="feature-body">
+          <div class="tf-head">
+            <span class="muted-note">Add one or more ranges.</span>
+            <button type="button" id="addMute" class="ghost-btn" disabled>+ Add mute section</button>
+          </div>
+          <div id="muteList" class="tf-list"></div>
+          <p class="tf-hint">Times are on the original video's timeline. Video stays; only the audio is muted between start and end.</p>
+        </div>
+      </div>
+
+      <!-- Enhance quality -->
+      <div class="feature" data-feature="enhance">
+        <label class="feature-head">
+          <input type="checkbox" id="enhance" name="enhance" class="feature-toggle" />
           <span>Enhance quality <em>(denoise, sharpen, better encode)</em></span>
         </label>
+      </div>
+
+      <!-- Overlap a second video -->
+      <div class="feature" data-feature="overlap">
+        <label class="feature-head">
+          <input type="checkbox" id="enableOverlap" class="feature-toggle" />
+          <span>Overlap a second video <em>(master audio clear, slave as background)</em></span>
+        </label>
+        <div class="feature-body">
+          <label class="field">
+            <span>Second (slave) video — e.g. nature / water footage</span>
+            <input type="file" id="slave" name="slave" accept="video/*" disabled />
+          </label>
+          <div class="row">
+            <label class="field">
+              <span>Display mode</span>
+              <select id="overlapMode" name="overlapMode" disabled>
+                <option value="pip" selected>Picture-in-picture (show slave)</option>
+                <option value="audio">Audio only (slave sound as background)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Slave volume (0–1)</span>
+              <input type="number" id="slaveVolume" name="slaveVolume" value="0.2" min="0" max="1" step="0.05" disabled />
+            </label>
+          </div>
+          <div class="row" id="pipOpts">
+            <label class="field">
+              <span>PiP position</span>
+              <select id="pipPosition" name="pipPosition" disabled>
+                <option value="bottom-right" selected>Bottom right</option>
+                <option value="bottom-left">Bottom left</option>
+                <option value="top-right">Top right</option>
+                <option value="top-left">Top left</option>
+                <option value="center">Center</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>PiP size (fraction of width)</span>
+              <input type="number" id="pipScale" name="pipScale" value="0.3" min="0.1" max="1" step="0.05" disabled />
+            </label>
+          </div>
+          <p class="tf-hint">The master video's audio stays clear. The slave's audio is mixed in quietly (loops if shorter, trimmed to the master's length).</p>
+        </div>
+      </div>
+
+      <!-- Mix two videos (split screen) -->
+      <div class="feature" data-feature="splitmix">
+        <label class="feature-head">
+          <input type="checkbox" id="enableSplitMix" class="feature-toggle" />
+          <span>Mix two videos (split screen) <em>(first video 75%, second 25%, second muted)</em></span>
+        </label>
+        <div class="feature-body">
+          <label class="field">
+            <span>Second video (muted, loops if shorter)</span>
+            <input type="file" id="second" name="second" accept="video/*" disabled />
+          </label>
+          <div class="row">
+            <label class="field">
+              <span>First video share (0.05–0.95)</span>
+              <input type="number" id="mixRatio" name="mixRatio" value="0.75" min="0.05" max="0.95" step="0.05" disabled />
+            </label>
+            <label class="field">
+              <span>Layout</span>
+              <select id="mixLayout" name="mixLayout" disabled>
+                <option value="horizontal" selected>Side by side (left / right)</option>
+                <option value="vertical">Stacked (top / bottom)</option>
+              </select>
+            </label>
+          </div>
+          <label class="check">
+            <input type="checkbox" id="mixKeepSecondAudio" name="mixKeepSecondAudio" disabled />
+            <span>Keep second video's audio <em>(unmute and mix it with the first)</em></span>
+          </label>
+          <div class="row" id="mixSecondVolRow">
+            <label class="field">
+              <span>Second video volume (0–1)</span>
+              <input type="number" id="mixSecondVolume" name="mixSecondVolume" value="1.0" min="0" max="1" step="0.05" disabled />
+            </label>
+          </div>
+          <p class="tf-hint">The first video keeps its audio. By default the second video is muted — tick the box above to keep its audio too. If the second video is shorter, it repeats to fill the first video's length.</p>
+        </div>
+      </div>
+
+      <!-- Remove watermark -->
+      <div class="feature" data-feature="watermark">
+        <label class="feature-head">
+          <input type="checkbox" id="enableWatermark" class="feature-toggle" />
+          <span>Remove watermark <em>(cover/blur regions across the whole video)</em></span>
+        </label>
+        <div class="feature-body">
+          <div class="row">
+            <label class="field">
+              <span>Method</span>
+              <select id="wmMethod" name="wmMethod" disabled>
+                <option value="delogo" selected>Delogo (interpolate from edges)</option>
+                <option value="blur">Blur (box blur the region)</option>
+                <option value="pixelate">Pixelate (coarse mosaic)</option>
+              </select>
+            </label>
+          </div>
+          <label class="check">
+            <input type="checkbox" id="wmWholeFrame" name="wmWholeFrame" disabled />
+            <span>Cover entire frame <em>(apply to the whole video — no coordinates needed; ignores regions below)</em></span>
+          </label>
+          <div class="tf-head">
+            <span class="muted-note">Add one or more regions to cover. For a floating watermark, add a region for each spot it visits (or one region large enough to cover its whole roaming area).</span>
+            <button type="button" id="addWm" class="ghost-btn" disabled>+ Add region</button>
+          </div>
+          <div id="wmList" class="tf-list"></div>
+          <p class="tf-hint">Regions are rectangles in pixels on the original video: <code>x</code> (left), <code>y</code> (top), <code>w</code> (width), <code>h</code> (height). Applied for the entire duration. Delogo works best on small logos with clean surroundings; use Blur/Pixelate for larger or textured watermarks.</p>
+        </div>
+      </div>
+
+      <!-- Re-encode -->
+      <div class="feature" data-feature="reencode">
+        <label class="feature-head">
+          <input type="checkbox" id="enableReencode" class="feature-toggle" />
+          <span>Re-encode <em>(H.264, set CRF / preset / fps / width; strips metadata)</em></span>
+        </label>
+        <div class="feature-body">
+          <div class="row">
+            <label class="field">
+              <span>CRF (0–51, lower = better)</span>
+              <input type="number" id="reCrf" name="reCrf" value="20" min="0" max="51" step="1" disabled />
+            </label>
+            <label class="field">
+              <span>Preset</span>
+              <select id="rePreset" name="rePreset" disabled>
+                <option>ultrafast</option><option>superfast</option><option>veryfast</option>
+                <option>faster</option><option>fast</option>
+                <option value="medium" selected>medium</option>
+                <option>slow</option><option>slower</option><option>veryslow</option>
+              </select>
+            </label>
+          </div>
+          <div class="row">
+            <label class="field">
+              <span>FPS</span>
+              <input type="number" id="reFps" name="reFps" value="30" min="1" step="1" disabled />
+            </label>
+            <label class="field">
+              <span>Width (px, height auto)</span>
+              <input type="number" id="reWidth" name="reWidth" value="1920" min="16" step="2" disabled />
+            </label>
+          </div>
+          <p class="tf-hint">Mirrors: <code>ffmpeg -i in.mp4 -map_metadata -1 -c:v libx264 -crf 20 -preset medium -vf "fps=30,scale=1920:-2" -c:a aac -b:a 192k out.mp4</code></p>
+        </div>
+      </div>
+
+      <!-- Voiceover -->
+      <div class="feature" data-feature="voiceover">
+        <label class="feature-head">
+          <input type="checkbox" id="enableVoiceover" class="feature-toggle" />
+          <span>Voiceover <em>(narration mixed over the video)</em></span>
+        </label>
+        <div class="feature-body">
+          <label class="field">
+            <span>Narration audio file</span>
+            <input type="file" id="voice" name="voice" accept="audio/*,video/*" disabled />
+          </label>
+          <div class="row">
+            <label class="field">
+              <span>Original audio volume (0–1)</span>
+              <input type="number" id="voiceBgVolume" name="voiceBgVolume" value="0.3" min="0" max="1" step="0.05" disabled />
+            </label>
+          </div>
+          <label class="check">
+            <input type="checkbox" id="voiceReplace" name="voiceReplace" disabled />
+            <span>Replace original audio entirely <em>(use only the narration)</em></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Intro / outro -->
+      <div class="feature" data-feature="introoutro">
+        <label class="feature-head">
+          <input type="checkbox" id="enableIntroOutro" class="feature-toggle" />
+          <span>Intro / outro <em>(prepend/append branded clips)</em></span>
+        </label>
+        <div class="feature-body">
+          <label class="field">
+            <span>Intro clip (optional)</span>
+            <input type="file" id="intro" name="intro" accept="video/*" disabled />
+          </label>
+          <label class="field">
+            <span>Outro clip (optional)</span>
+            <input type="file" id="outro" name="outro" accept="video/*" disabled />
+          </label>
+          <p class="tf-hint">Clips are scaled/padded to match your main video, then joined: intro → video → outro.</p>
+        </div>
+      </div>
+
+      <!-- Metadata -->
+      <div class="feature" data-feature="metadata">
+        <label class="feature-head">
+          <input type="checkbox" id="enableMetadata" class="feature-toggle" />
+          <span>Rewrite metadata <em>(clears existing tags, then sets these)</em></span>
+        </label>
+        <div class="feature-body">
+          <div class="row">
+            <label class="field">
+              <span>Title</span>
+              <input type="text" id="metaTitle" name="metaTitle" placeholder="My video title" disabled />
+            </label>
+            <label class="field">
+              <span>Artist / author</span>
+              <input type="text" id="metaArtist" name="metaArtist" placeholder="Your channel name" disabled />
+            </label>
+          </div>
+          <div class="row">
+            <label class="field">
+              <span>Comment</span>
+              <input type="text" id="metaComment" name="metaComment" placeholder="Description or note" disabled />
+            </label>
+            <label class="field">
+              <span>Encoder tag</span>
+              <input type="text" id="metaEncoder" name="metaEncoder" placeholder="ClipXpert" disabled />
+            </label>
+          </div>
+          <p class="tf-hint">All existing metadata is stripped first; blank fields are left unset.</p>
+        </div>
+      </div>
+
+      <div class="checks">
         <label class="check">
           <input type="checkbox" id="aiEnhance" name="aiEnhance" />
           <span>AI enhance old footage <em id="aiHint">(requires AI backend)</em></span>

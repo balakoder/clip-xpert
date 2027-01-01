@@ -244,3 +244,115 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* ---- Time frames (crop by time) ---- */
+.timeframes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tf-head > span { font-size: 13px; color: var(--muted); }
+.tf-head em { font-style: normal; font-size: 12px; }
+
+.tf-list { display: flex; flex-direction: column; gap: 10px; }
+.tf-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tf-row input {
+  flex: 1;
+  min-width: 0;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+.tf-arrow { color: var(--muted); }
+.wm-row input { flex: 1 1 60px; }
+.tf-remove {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  font-size: 14px;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.tf-remove:hover { color: #e03131; border-color: #ffc9c9; opacity: 1; }
+
+.tf-hint { margin: 0; font-size: 12px; color: var(--muted); }
+.tf-hint code {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 1px 5px;
+  font-size: 11px;
+}
+
+/* ---- Feature blocks with enable checkbox ---- */
+.feature {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: var(--panel);
+}
+.feature-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.feature-head input { width: 18px; height: 18px; accent-color: var(--accent); }
+.feature-head em { font-style: normal; font-weight: 400; font-size: 12px; color: var(--muted); }
+
+.feature-body {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  opacity: 0.45;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+.feature.enabled .feature-body {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.muted-note { font-size: 12px; color: var(--muted); }
+
+/* ---- Library clip actions ---- */
+.clip-actions {
+  display: flex;
+  gap: 8px;
+  padding: 0 12px 12px;
+}
+.clip-actions button {
+  flex: 1;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text);
+}
+.clip-actions .act-trash:hover { border-color: var(--accent); color: var(--accent); }
+.clip-actions .act-delete { color: #e03131; }
+.clip-actions .act-delete:hover { border-color: #ffc9c9; background: #fff5f5; }
+.clip-actions button:disabled { opacity: 0.5; cursor: not-allowed; }
